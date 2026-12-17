@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4D762D" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>HSE Project & Development — Sunrise Steel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            canvas: '#F2ECE7',
+            surface: '#FFFFFF',
+            subcard: '#F8F7F4',
+            obsidian: '#262C27',
+            sunriseorange: '#D9622B',
+            sunrisegreen: '#72AE44',
+            sunrisedeep: '#4D762D',
+            sageaccent: '#DCEAD7',
+            borderline: '#E3DDD7'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: #F2ECE7;
+      color: #262C27;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .hatch-pattern {
+      background-color: #DCEAD7;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #72AE4433,
+        #72AE4433 2px,
+        transparent 2px,
+        transparent 8px
+      );
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CFC8C0; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-[#F2ECE7] text-[#262C27] selection:bg-[#D9622B] selection:text-white">
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-cover bg-center bg-no-repeat">
+    <div class="w-full max-w-4xl bg-white rounded-3xl border border-[#E3DDD7] overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-sm">
+      <div class="lg:col-span-5 bg-[#262C27] text-white p-8 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1.5 flex">
+          <div class="w-1/2 bg-[#D9622B]"></div>
+          <div class="w-1/2 bg-[#72AE44]"></div>
+        </div>
+        <div>
+          <div class="flex items-center gap-3 mb-8">
+            <div id="login-logo-box" class="w-10 h-10 rounded-2xl bg-[#D9622B] text-white flex items-center justify-center font-bold overflow-hidden shrink-0">
+              <i data-lucide="sun" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-bold text-base tracking-tight text-[#72AE44]">SUNRISE STEEL</div>
+              <div class="text-xs text-[#DCEAD7]">HSE Project & Development</div>
+            </div>
+          </div>
+          <h1 class="text-2xl font-semibold tracking-tight leading-snug mb-3">
+            Sistem Manajemen Project & Reminder HSE
+          </h1>
+          <p class="text-xs text-zinc-300 leading-relaxed">
+            Pantau pengajuan project keselamatan kerja, validasi operator, approval, progres pengerjaan, revisi gabungan, hingga kalender reminder terpadu.
+          </p>
+        </div>
+        <div class="mt-8 pt-6 border-t border-white/10">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] uppercase tracking-wider text-zinc-300 font-semibold">Akun Awal</span>
+            <span id="preview-badge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-[#72AE44] text-white font-semibold">Live Mode</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" onclick="quickFillLogin('admin', 'admin2026')" class="text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer">
+              <div class="font-semibold text-[#D9622B]">Admin</div>
+              <div class="text-[11px] text-zinc-300">admin / admin2026</div>
+            </button>
+            <button type="button" onclick="quickFillLogin('pengguna', 'edudigital')" class="text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer">
+              <div class="font-semibold text-[#72AE44]">Pengguna</div>
+              <div class="text-[11px] text-zinc-300">pengguna / edudigital</div>
+            </button>
+            <button type="button" onclick="quickFillLogin('operator', 'edudigital')" class="text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer">
+              <div class="font-semibold text-white">Operator</div>
+              <div class="text-[11px] text-zinc-300">operator / edudigital</div>
+            </button>
+            <button type="button" onclick="quickFillLogin('approval', 'edudigital')" class="text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer">
+              <div class="font-semibold text-[#DCEAD7]">Approval</div>
+              <div class="text-[11px] text-zinc-300">approval / edudigital</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-center bg-[#F8F7F4]">
+        <div class="mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-[#DCEAD7] text-[#4D762D] text-[11px] font-semibold mb-2">Portal K3 & Engineering</span>
+          <h2 class="text-xl font-semibold text-[#262C27]">Masuk ke Workspace</h2>
+          <p class="text-xs text-[#6E756F] mt-1">Gunakan kredensial sesuai peran Anda.</p>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium mb-1.5">Username</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-[#6E756F] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="login-username" required placeholder="Masukkan username..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#E3DDD7] text-sm focus:outline-none focus:border-[#D9622B]" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1.5">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-[#6E756F] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="password" id="login-password" required placeholder="Masukkan password..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#E3DDD7] text-sm focus:outline-none focus:border-[#D9622B]" />
+            </div>
+          </div>
+          <button type="submit" id="btn-login-submit" class="w-full py-3 px-5 rounded-full bg-[#D9622B] hover:bg-[#C25320] text-white text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer shadow-sm">
+            <span>Masuk Sekarang</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <div class="mt-6 p-3.5 rounded-2xl bg-white border border-[#E3DDD7] flex items-center justify-between text-xs">
+          <span class="text-[#6E756F]">Status Backend:</span>
+          <span id="connection-mode-label" class="font-semibold text-[#4D762D]">Terhubung ke Vercel API + TiDB Cloud</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div id="main-workspace" class="hidden min-h-screen p-3 lg:p-4 flex flex-col lg:flex-row gap-4 max-w-[1600px] mx-auto">
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/30 z-40 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="app-sidebar" class="fixed lg:static inset-y-3 left-3 z-50 w-64 bg-white rounded-3xl border border-[#E3DDD7] p-4 flex flex-col justify-between transform -translate-x-[115%] lg:translate-x-0 transition-transform duration-200 shrink-0 lg:min-h-[calc(100vh-2rem)]">
+      <div>
+        <div class="flex items-center justify-between px-2 py-1.5 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-[#D9622B] text-white flex items-center justify-center shadow-sm">
+              <i data-lucide="sun" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="font-bold text-sm tracking-tight leading-none text-[#4D762D]">SUNRISE STEEL</div>
+              <div class="text-[11px] text-[#6E756F] mt-1 font-medium">HSE Project Hub</div>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-[#F8F7F4]">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="mb-4 p-3 rounded-2xl bg-[#DCEAD7]/60 border border-[#DCEAD7]">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#4D762D] mb-1">Role Aktif</div>
+          <div class="flex items-center justify-between">
+            <span id="sidebar-role-badge" class="text-xs font-bold capitalize">Admin</span>
+            <span id="sidebar-dept-label" class="text-[11px] font-medium text-[#4D762D]">HSE</span>
+          </div>
+        </div>
+
+        <nav id="sidebar-nav-list" class="space-y-1"></nav>
+      </div>
+
+      <div class="pt-4 space-y-3">
+        <button id="btn-install-pwa" onclick="triggerInstallPWA()" class="hidden w-full py-2.5 px-3 rounded-2xl bg-[#4D762D] hover:bg-[#3e6024] text-white text-xs font-semibold items-center justify-center gap-2 transition cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Install Aplikasi (PWA)</span>
+        </button>
+
+        <div onclick="openTodayReminderPopup()" class="cursor-pointer p-3.5 rounded-2xl bg-[#DCEAD7] hover:bg-[#cfe2c9] border border-[#72AE44]/30 transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-1.5 text-xs font-semibold">
+              <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-[#D9622B]"></i>
+              <span>Reminder Kalender</span>
+            </div>
+            <span id="sidebar-reminder-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#D9622B] text-white tabular-nums">0</span>
+          </div>
+          <div class="text-[11px] text-[#4D762D] font-medium flex items-center justify-between">
+            <span>Lihat jadwal & pop-up</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded-2xl bg-[#F8F7F4] border border-[#E3DDD7] flex items-center justify-between">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="user-avatar-initials" class="w-9 h-9 rounded-full bg-[#262C27] text-white text-xs font-semibold flex items-center justify-center shrink-0">AD</div>
+            <div class="min-w-0">
+              <div id="user-display-name" class="text-xs font-semibold truncate">Budi Santoso</div>
+              <div id="user-display-jabatan" class="text-[11px] text-[#6E756F] truncate">HSE</div>
+            </div>
+          </div>
+          <button onclick="handleLogout()" title="Keluar" class="p-2 rounded-xl hover:bg-white text-[#6E756F] hover:text-[#D9622B] transition cursor-pointer">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="flex-1 min-w-0 flex flex-col gap-4">
+      <header class="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2.5 rounded-full bg-white border border-[#E3DDD7]">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+          <div>
+            <h1 id="header-greeting" class="text-xl sm:text-2xl font-semibold tracking-tight">Selamat datang</h1>
+            <p class="text-xs text-[#6E756F]">Monitoring siklus proyek HSE, jadwal reminder, dan laporan status terkini.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-[#6E756F] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="global-search-input" oninput="handleGlobalSearch(this.value)" placeholder="Cari ID / Nama Project..." class="pl-9 pr-4 py-2 rounded-full bg-white border border-[#E3DDD7] text-xs w-44 sm:w-56 focus:outline-none focus:border-[#72AE44]" />
+          </div>
+          <select id="global-status-filter" onchange="handleStatusFilter(this.value)" class="px-3.5 py-2 rounded-full bg-white border border-[#E3DDD7] text-xs font-medium focus:outline-none cursor-pointer">
+            <option value="ALL">Semua Status</option>
+            <option value="Open">Open (Request)</option>
+            <option value="Receive">Receive</option>
+            <option value="Approve">Approve</option>
+            <option value="Proses">Proses</option>
+            <option value="Revisi">Revisi</option>
+            <option value="Finish">Finish</option>
+          </select>
+          <button onclick="openTodayReminderPopup()" class="relative p-2.5 rounded-full bg-white border border-[#E3DDD7] hover:bg-[#DCEAD7]/50 transition cursor-pointer">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span class="w-2 h-2 rounded-full bg-[#D9622B] absolute top-2 right-2"></span>
+          </button>
+          <button id="btn-top-new-request" onclick="navigateTo('menu-user')" class="px-4 py-2 rounded-full bg-[#D9622B] hover:bg-[#C25320] text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Request Project</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="space-y-4">
+        <div id="kpi-cards-grid" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3"></div>
+
+        <!-- Bento FlowTask Row: Progress | Status Overview | Mini Calendar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 bg-white rounded-3xl border border-[#E3DDD7] p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-semibold">Progress Project</h3>
+              <button onclick="navigateTo('detail-status')" class="text-[11px] font-semibold text-[#4D762D] hover:underline cursor-pointer">Lihat Semua →</button>
+            </div>
+            <div id="dashboard-progress-bars" class="space-y-3"></div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white rounded-3xl border border-[#E3DDD7] p-5 flex flex-col items-center justify-center">
+            <h3 class="text-base font-semibold self-start mb-2">Ringkasan Status</h3>
+            <div id="dashboard-donut-wrap" class="flex items-center justify-center my-2"></div>
+            <div id="dashboard-donut-legend" class="grid grid-cols-3 gap-x-4 gap-y-1.5 text-[11px] w-full mt-2"></div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white rounded-3xl border border-[#E3DDD7] p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-base font-semibold">Kalender Reminder</h3>
+                  <p class="text-[11px] text-[#6E756F]">Klik tanggal bertanda</p>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-full hover:bg-[#F8F7F4] cursor-pointer"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                  <span id="mini-cal-month-label" class="text-xs font-semibold px-1 min-w-[96px] text-center">Desember 2026</span>
+                  <button onclick="changeCalendarMonth(1)" class="p-1.5 rounded-full hover:bg-[#F8F7F4] cursor-pointer"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+              <div class="grid grid-cols-7 text-center text-[11px] font-medium text-[#6E756F] mb-1">
+                <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+              </div>
+              <div id="mini-calendar-grid" class="grid grid-cols-7 gap-1 text-xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pipeline 6 Tahap -->
+        <div class="bg-white rounded-3xl border border-[#E3DDD7] p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-semibold">Pipeline Alur Project HSE</h2>
+              <p class="text-xs text-[#6E756F]">Open → Receive → Approve → Proses → Revisi / Finish</p>
+            </div>
+            <div class="flex items-center gap-1.5 bg-[#F8F7F4] p-1 rounded-full border border-[#E3DDD7]">
+              <button onclick="navigateTo('kalender')" class="px-3 py-1 rounded-full bg-[#4D762D] text-white text-xs font-medium cursor-pointer">Kalender Penuh</button>
+              <button onclick="navigateTo('detail-status')" class="px-3 py-1 rounded-full hover:bg-white text-xs font-medium cursor-pointer">Detail Status</button>
+              <button onclick="exportReportCSV()" class="px-3 py-1 rounded-full hover:bg-white text-xs font-medium cursor-pointer">Export CSV</button>
+            </div>
+          </div>
+          <div id="pipeline-cards-grid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3"></div>
+        </div>
+
+        <!-- Tabel Laporan -->
+        <div class="bg-white rounded-3xl border border-[#E3DDD7] p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-semibold">Laporan & Rekapitulasi Project HSE</h3>
+              <p class="text-xs text-[#6E756F]">Link Drive, foto (tersimpan di Google Drive), estimasi tanggal, dan status terkini.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="report-tab-pills"></div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[#E3DDD7] text-[11px] font-semibold uppercase tracking-wider text-[#6E756F]">
+                  <th class="py-3 px-3">ID</th>
+                  <th class="py-3 px-3">Tanggal Input</th>
+                  <th class="py-3 px-3">Nama Project</th>
+                  <th class="py-3 px-3">Estimasi</th>
+                  <th class="py-3 px-3">Link Drive</th>
+                  <th class="py-3 px-3">Foto</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="report-table-body" class="divide-y divide-[#E3DDD7] text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DETAIL STATUS PROJECT (FILTER + EXPORT EXCEL & PDF) -->
+      <section id="view-detail-status" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl border border-[#E3DDD7] p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-[#4D762D] text-white flex items-center justify-center shrink-0">
+                <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-lg font-semibold">Detail Status Project</h2>
+                <p class="text-xs text-[#6E756F]">Riwayat tanggal lengkap tiap tahap (tanggal revisi digabung dalam satu kolom).</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportDetailStatusExcel()" class="px-4 py-2 rounded-full bg-[#4D762D] hover:bg-[#3e6024] text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export Excel (.xlsx)</span>
+              </button>
+              <button onclick="exportDetailStatusPDF()" class="px-4 py-2 rounded-full bg-[#D9622B] hover:bg-[#C25320] text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Export PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mb-5 p-4 rounded-2xl bg-[#F8F7F4] border border-[#E3DDD7] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+            <div class="lg:col-span-5">
+              <label class="block text-[11px] font-semibold mb-1">Filter Nama Project / ID</label>
+              <input type="text" id="detail-filter-nama" oninput="renderDetailStatusView()" placeholder="Cari nama project atau ID..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E3DDD7] text-xs focus:outline-none focus:border-[#72AE44]" />
+            </div>
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-semibold mb-1">Tanggal Mulai</label>
+              <input type="date" id="detail-filter-start" onchange="renderDetailStatusView()" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E3DDD7] text-xs focus:outline-none focus:border-[#72AE44]" />
+            </div>
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-semibold mb-1">Tanggal Akhir</label>
+              <input type="date" id="detail-filter-end" onchange="renderDetailStatusView()" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E3DDD7] text-xs focus:outline-none focus:border-[#72AE44]" />
+            </div>
+            <div class="lg:col-span-1">
+              <button type="button" onclick="resetDetailStatusFilter()" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E3DDD7] hover:bg-[#DCEAD7]/50 text-xs font-semibold cursor-pointer">Reset</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[#E3DDD7] bg-[#F8F7F4] text-[11px] font-semibold uppercase tracking-wider text-[#6E756F]">
+                  <th class="py-3 px-3 rounded-tl-xl">ID</th>
+                  <th class="py-3 px-3">Nama Project</th>
+                  <th class="py-3 px-3">Tgl Submit Request</th>
+                  <th class="py-3 px-3">Tgl Diterima</th>
+                  <th class="py-3 px-3">Tgl Approve</th>
+                  <th class="py-3 px-3">Tgl Proses</th>
+                  <th class="py-3 px-3">Tgl Revisi (1 Kolom)</th>
+                  <th class="py-3 px-3">Tgl Finish</th>
+                  <th class="py-3 px-3 rounded-tr-xl">Status</th>
+                </tr>
+              </thead>
+              <tbody id="detail-status-table-body" class="divide-y divide-[#E3DDD7] text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MENU USER (REQUEST PROJECT) -->
+      <section id="view-menu-user" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 bg-white rounded-3xl border border-[#E3DDD7] p-6">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-9 h-9 rounded-2xl bg-[#D9622B] text-white flex items-center justify-center">
+                <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-semibold">Request Project Baru</h2>
+                <p class="text-[11px] text-[#6E756F]">Foto otomatis diunggah ke Google Drive, link disimpan di TiDB Cloud.</p>
+              </div>
+            </div>
+
+            <form id="form-new-project" onsubmit="handleCreateProject(event)" class="space-y-3.5">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium mb-1">ID Project (Otomatis)</label>
+                  <input type="text" id="input-project-id" readonly class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs font-bold tabular-nums text-[#4D762D]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1">Tanggal Pengajuan</label>
+                  <input type="date" id="input-project-tanggal" required class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs focus:bg-white focus:outline-none focus:border-[#72AE44]" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Nama Project *</label>
+                <input type="text" id="input-project-nama" required placeholder="Contoh: Pemasangan Guardrail Line B" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs focus:bg-white focus:outline-none focus:border-[#72AE44]" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Deskripsi & Kebutuhan Teknis *</label>
+                <textarea id="input-project-deskripsi" rows="3" required class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs focus:bg-white focus:outline-none focus:border-[#72AE44]"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Link Folder Google Drive *</label>
+                <input type="url" id="input-project-drive" required placeholder="https://drive.google.com/drive/folders/..." class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs focus:bg-white focus:outline-none focus:border-[#72AE44]" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Estimasi Dibutuhkan *</label>
+                <input type="date" id="input-project-estimasi" required class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs focus:bg-white focus:outline-none focus:border-[#72AE44]" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-medium">Lampiran Foto (Maks 3 Foto, Maks 1 MB/file)</label>
+                  <span id="photo-counter-label" class="text-[11px] font-semibold text-[#4D762D]">0 / 3</span>
+                </div>
+                <label class="flex flex-col items-center justify-center p-4 rounded-2xl border border-dashed border-[#72AE44] bg-[#DCEAD7]/30 hover:bg-[#DCEAD7]/60 cursor-pointer transition">
+                  <i data-lucide="image-plus" class="w-5 h-5 text-[#4D762D] mb-1"></i>
+                  <span class="text-xs font-medium">Pilih Foto Lapangan (JPG/PNG/WEBP)</span>
+                  <input type="file" id="input-project-fotos" accept="image/*" multiple onchange="handlePhotoUpload(event)" class="hidden" />
+                </label>
+                <div id="photo-preview-grid" class="grid grid-cols-3 gap-2 mt-2.5"></div>
+              </div>
+              <button type="submit" id="btn-submit-project" class="w-full py-2.5 px-5 rounded-full bg-[#D9622B] hover:bg-[#C25320] text-white text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer shadow-sm">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                <span>Kirim Request & Pasang Reminder</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-[#E3DDD7] p-6">
+            <h3 class="text-base font-semibold mb-1">Riwayat Pengajuan Project</h3>
+            <p class="text-xs text-[#6E756F] mb-4">Klik kartu untuk melihat detail & foto Google Drive.</p>
+            <div id="user-request-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: WORKFLOW STAGES -->
+      <section id="view-stage-workflow" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl border border-[#E3DDD7] p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-[#4D762D] text-white flex items-center justify-center">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 id="stage-header-title" class="text-lg font-semibold">Menu Stage</h2>
+                <p id="stage-header-desc" class="text-xs text-[#6E756F]">Alur status.</p>
+              </div>
+            </div>
+            <div id="stage-header-badge" class="px-3.5 py-1.5 rounded-full bg-[#DCEAD7] text-xs font-semibold text-[#4D762D]">0 Project</div>
+          </div>
+          <div id="stage-project-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: KALENDER FULL -->
+      <section id="view-kalender" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 bg-white rounded-3xl border border-[#E3DDD7] p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h2 class="text-lg font-semibold">Kalender Jadwal & Reminder HSE</h2>
+                <p class="text-xs text-[#6E756F]">Setiap perubahan status otomatis menambah penanda reminder.</p>
+              </div>
+              <div class="flex items-center gap-2 bg-[#F8F7F4] p-1.5 rounded-full border border-[#E3DDD7]">
+                <button onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-full hover:bg-white cursor-pointer"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                <span id="full-cal-month-label" class="text-xs font-semibold px-3 min-w-[130px] text-center">Desember 2026</span>
+                <button onclick="changeCalendarMonth(1)" class="p-1.5 rounded-full hover:bg-white cursor-pointer"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 text-center text-xs font-semibold text-[#6E756F] mb-2">
+              <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+            </div>
+            <div id="full-calendar-grid" class="grid grid-cols-7 gap-2"></div>
+          </div>
+          <div class="lg:col-span-4 bg-white rounded-3xl border border-[#E3DDD7] p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-semibold">Log Reminder</h3>
+              <span id="total-reminder-pill" class="px-2.5 py-1 rounded-full bg-[#DCEAD7] text-[#4D762D] text-xs font-semibold tabular-nums">0</span>
+            </div>
+            <div id="full-reminder-list" class="space-y-2.5 overflow-y-auto max-h-[540px] pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: MANAJEMEN USER -->
+      <section id="view-manajemen-user" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 bg-white rounded-3xl border border-[#E3DDD7] p-6">
+            <div class="flex items-center justify-between mb-1">
+              <h2 id="user-form-title" class="text-base font-semibold">Tambah User Baru</h2>
+              <button type="button" id="btn-cancel-edit-user" onclick="cancelEditUser()" class="hidden text-xs font-medium text-[#D9622B] hover:underline cursor-pointer">Batal</button>
+            </div>
+            <p class="text-xs text-[#6E756F] mb-4">ID otomatis berurutan (U001, U002, dst).</p>
+            <form id="form-new-user" onsubmit="handleSaveUser(event)" class="space-y-3">
+              <input type="text" id="input-user-id" readonly class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs font-bold tabular-nums text-[#4D762D]" />
+              <select id="input-user-type" required class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs">
+                <option value="pengguna">pengguna</option>
+                <option value="operator">operator</option>
+                <option value="approval">approval</option>
+                <option value="admin">admin</option>
+              </select>
+              <input type="text" id="input-user-nama" required placeholder="Nama Lengkap" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs" />
+              <div class="grid grid-cols-2 gap-2.5">
+                <input type="text" id="input-user-username" required placeholder="Username" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs" />
+                <input type="text" id="input-user-password" required placeholder="Password" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs" />
+              </div>
+              <select id="input-user-jk" required class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs">
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+              <input type="text" id="input-user-jabatan" required placeholder="Jabatan" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs" />
+              <input type="text" id="input-user-dept" required placeholder="Departemen" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs" />
+              <button type="submit" id="btn-save-user" class="w-full py-2.5 rounded-full bg-[#4D762D] hover:bg-[#3e6024] text-white text-xs font-semibold cursor-pointer">Simpan User Baru</button>
+            </form>
+          </div>
+          <div class="lg:col-span-8 bg-white rounded-3xl border border-[#E3DDD7] p-6">
+            <h3 class="text-base font-semibold mb-4">Daftar Pengguna Sistem</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[#E3DDD7] text-[11px] font-semibold uppercase tracking-wider text-[#6E756F]">
+                    <th class="py-3 px-3">Id_User</th>
+                    <th class="py-3 px-3">Type</th>
+                    <th class="py-3 px-3">Nama</th>
+                    <th class="py-3 px-3">JK</th>
+                    <th class="py-3 px-3">Jabatan</th>
+                    <th class="py-3 px-3">Departemen</th>
+                    <th class="py-3 px-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="user-table-body" class="divide-y divide-[#E3DDD7] text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: PENGATURAN TAMPILAN LOGIN -->
+      <section id="view-pengaturan-tampilan" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 bg-white rounded-3xl border border-[#E3DDD7] p-6">
+            <h2 class="text-base font-semibold mb-1">Custom Logo & Background Login</h2>
+            <p class="text-xs text-[#6E756F] mb-5">Upload gambar akan dikirim ke Google Drive, link disimpan di TiDB Cloud.</p>
+            <form onsubmit="handleSaveBranding(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-medium mb-1">URL / Upload Logo</label>
+                <input type="text" id="input-branding-logo-url" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs mb-2" />
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-[#72AE44] bg-[#DCEAD7]/30 text-xs font-medium text-[#4D762D] cursor-pointer">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>Pilih Logo (Maks 1 MB)</span>
+                  <input type="file" accept="image/*" onchange="handleBrandingFile(event, 'logo')" class="hidden" />
+                </label>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">URL / Upload Background</label>
+                <input type="text" id="input-branding-bg-url" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs mb-2" />
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-[#72AE44] bg-[#DCEAD7]/30 text-xs font-medium text-[#4D762D] cursor-pointer">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                  <span>Pilih Background (Maks 1 MB)</span>
+                  <input type="file" accept="image/*" onchange="handleBrandingFile(event, 'bg')" class="hidden" />
+                </label>
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-2.5 rounded-full bg-[#4D762D] text-white text-xs font-semibold cursor-pointer">Simpan</button>
+                <button type="button" onclick="resetBrandingSettings()" class="px-4 py-2.5 rounded-full bg-[#F8F7F4] border border-[#E3DDD7] text-xs cursor-pointer">Reset</button>
+              </div>
+            </form>
+          </div>
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-[#E3DDD7] p-6">
+            <h3 class="text-sm font-semibold mb-3">Pratinjau Halaman Login</h3>
+            <div id="branding-preview-box" class="w-full h-72 rounded-2xl border border-[#E3DDD7] bg-[#F2ECE7] bg-cover bg-center flex items-center justify-center p-6">
+              <div class="bg-white/95 rounded-2xl border border-[#E3DDD7] p-5 flex items-center gap-3.5 shadow-sm">
+                <div id="branding-preview-logo" class="w-12 h-12 rounded-2xl bg-[#D9622B] text-white flex items-center justify-center shrink-0 overflow-hidden">
+                  <i data-lucide="sun" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <div class="font-bold text-sm text-[#4D762D]">SUNRISE STEEL</div>
+                  <div class="text-xs text-[#6E756F]">HSE Project & Development</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL REMINDER -->
+  <div id="reminder-popup-modal" class="fixed inset-0 z-[1000] bg-black/40 backdrop-blur-[2px] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-[#E3DDD7] max-w-lg w-full p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 id="popup-reminder-title" class="text-base font-semibold">Reminder Tanggal</h3>
+          <p id="popup-reminder-subtitle" class="text-xs text-[#6E756F]">Daftar project</p>
+        </div>
+        <button onclick="closeModal('reminder-popup-modal')" class="p-2 rounded-full hover:bg-[#F8F7F4] cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="popup-reminder-content" class="space-y-2.5 max-h-[340px] overflow-y-auto"></div>
+      <div class="mt-4 pt-3 border-t border-[#E3DDD7] flex justify-end">
+        <button onclick="closeModal('reminder-popup-modal')" class="px-5 py-2 rounded-full bg-[#262C27] text-white text-xs font-medium cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL PROJECT -->
+  <div id="project-detail-modal" class="fixed inset-0 z-[1001] bg-black/40 backdrop-blur-[2px] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-[#E3DDD7] max-w-2xl w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="detail-id-badge" class="px-2.5 py-0.5 rounded-full bg-[#F8F7F4] border border-[#E3DDD7] text-xs font-bold tabular-nums">P0001</span>
+            <span id="detail-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold">Open</span>
+          </div>
+          <h3 id="detail-nama-project" class="text-lg font-semibold">Nama Project</h3>
+        </div>
+        <button onclick="closeModal('project-detail-modal')" class="p-2 rounded-full hover:bg-[#F8F7F4] cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 text-xs">
+        <div class="p-3 rounded-2xl bg-[#F8F7F4] border border-[#E3DDD7]">
+          <div class="text-[#6E756F]">Tanggal Request</div>
+          <div id="detail-tanggal" class="font-semibold">-</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#F8F7F4] border border-[#E3DDD7]">
+          <div class="text-[#6E756F]">Estimasi Dibutuhkan</div>
+          <div id="detail-estimasi" class="font-semibold">-</div>
+        </div>
+      </div>
+      <div class="mb-4">
+        <div class="text-xs font-semibold mb-1">Deskripsi</div>
+        <p id="detail-deskripsi" class="text-xs bg-[#F8F7F4] border border-[#E3DDD7] p-3.5 rounded-2xl">-</p>
+      </div>
+      <div class="mb-4">
+        <a id="detail-link-drive" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#DCEAD7] hover:bg-[#72AE44] hover:text-white text-xs font-semibold text-[#4D762D] transition">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>Buka Folder Google Drive</span>
+        </a>
+      </div>
+      <div class="mb-5">
+        <div class="text-xs font-semibold mb-2">Lampiran Foto (Google Drive)</div>
+        <div id="detail-fotos-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+      <div class="pt-4 border-t border-[#E3DDD7] flex justify-end">
+        <button onclick="closeModal('project-detail-modal')" class="px-4 py-2 rounded-full bg-[#F8F7F4] border border-[#E3DDD7] text-xs font-medium cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // KONFIGURASI APLIKASI
+    var IS_PREVIEW = false; // Sudah diatur Live untuk Vercel + TiDB Cloud
+    var API_URL = '/api';   // Same-origin di Vercel
+    var API_KEY = 'rahasia12345'; // Samakan dengan APP_API_KEY di Vercel
+
+    const TODAY_STR = new Date().toISOString().split('T')[0];
+    function addDaysStr(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) { btn.classList.remove('hidden'); btn.classList.add('flex'); }
+    });
+
+    async function triggerInstallPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) { btn.classList.add('hidden'); btn.classList.remove('flex'); }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    let state = {
+      currentUser: null,
+      activeView: 'dashboard',
+      searchQuery: '',
+      statusFilter: 'ALL',
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      uploadedPhotos: [],
+      editingUserId: null,
+      settings: { login_logo: '', login_bg: '' },
+      users: [],
+      projects: [],
+      reminders: []
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateConnectionBanner();
+      document.getElementById('input-project-tanggal').value = TODAY_STR;
+      document.getElementById('input-project-estimasi').value = addDaysStr(7);
+      try {
+        const saved = localStorage.getItem('hse_login_branding');
+        if (saved) state.settings = JSON.parse(saved);
+      } catch (e) {}
+      applyLoginBranding();
+    });
+
+    function updateConnectionBanner() {
+      const badge = document.getElementById('preview-badge');
+      const label = document.getElementById('connection-mode-label');
+      if (IS_PREVIEW) {
+        badge.textContent = 'Preview Mode';
+        badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-[#DCEAD7] text-[#262C27] font-semibold';
+        label.textContent = 'Mode Preview (Data Dummy)';
+      } else {
+        badge.textContent = 'Live Mode';
+        badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-[#72AE44] text-white font-semibold';
+        label.textContent = 'Terhubung ke Vercel API + TiDB Cloud';
+      }
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = Object.assign({ 'Content-Type': 'application/json', 'x-api-key': API_KEY }, options.headers || {});
+      const resp = await fetch(`${API_URL}${path}`, Object.assign({}, options, { headers }));
+      return resp.json();
+    }
+
+    function quickFillLogin(u, p) {
+      document.getElementById('login-username').value = u;
+      document.getElementById('login-password').value = p;
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+      try {
+        const res = await apiFetch('/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+        if (res.status !== 'success') return showToast(res.message || 'Login gagal.', 'error');
+        state.currentUser = res.user;
+        await syncAllData();
+        enterWorkspace();
+      } catch (err) {
+        showToast('Gagal terhubung ke server API.', 'error');
+      }
+    }
+
+    async function syncAllData() {
+      const res = await apiFetch('/data');
+      if (res.status === 'success') {
+        state.users = res.users || [];
+        state.projects = res.projects || [];
+        state.reminders = res.reminders || [];
+        if (res.settings) { state.settings = res.settings; applyLoginBranding(); }
+      }
+    }
+
+    function enterWorkspace() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-workspace').classList.remove('hidden');
+      const u = state.currentUser;
+      document.getElementById('header-greeting').textContent = `Selamat datang, ${u.Nama}`;
+      document.getElementById('sidebar-role-badge').textContent = u.Type;
+      document.getElementById('sidebar-dept-label').textContent = u.Departemen;
+      document.getElementById('user-display-name').textContent = u.Nama;
+      document.getElementById('user-display-jabatan').textContent = `${u.Jabatan} (${u.Id_User})`;
+      document.getElementById('user-avatar-initials').textContent = u.Nama.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+      document.getElementById('btn-top-new-request').classList.toggle('hidden', !(u.Type === 'admin' || u.Type === 'pengguna'));
+      renderSidebarMenu();
+      navigateTo('dashboard');
+      if (state.reminders.some(r => r.Tanggal === TODAY_STR)) {
+        setTimeout(() => openReminderPopupForDate(TODAY_STR), 400);
+      }
+    }
+
+    function handleLogout() {
+      state.currentUser = null;
+      document.getElementById('main-workspace').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-form').reset();
+    }
+
+    function getMenuConfigForRole(role) {
+      const p = state.projects;
+      const menus = [
+        { id: 'dashboard', label: 'Dashboard Report', icon: 'layout-grid', count: p.length, roles: ['admin', 'pengguna', 'operator', 'approval'] },
+        { id: 'detail-status', label: 'Detail Status Project', icon: 'file-spreadsheet', count: p.length, roles: ['admin', 'pengguna', 'operator', 'approval'] },
+        { id: 'kalender', label: 'Kalender Reminder', icon: 'calendar', count: state.reminders.length, roles: ['admin', 'pengguna', 'operator', 'approval'] },
+        { id: 'menu-user', label: 'Request Project', icon: 'file-plus-2', count: p.filter(x => x.Status === 'Open').length, roles: ['admin', 'pengguna'] },
+        { id: 'menu-operator', label: 'Operator (Receive)', icon: 'inbox', count: p.filter(x => x.Status === 'Open').length, roles: ['admin', 'operator'] },
+        { id: 'menu-approval', label: 'Approval', icon: 'check-circle-2', count: p.filter(x => x.Status === 'Receive').length, roles: ['admin', 'approval'] },
+        { id: 'menu-proses', label: 'Proses', icon: 'loader', count: p.filter(x => x.Status === 'Approve' || x.Status === 'Proses').length, roles: ['admin', 'operator'] },
+        { id: 'menu-revisi', label: 'Revisi', icon: 'alert-triangle', count: p.filter(x => x.Status === 'Revisi').length, roles: ['admin', 'operator'] },
+        { id: 'menu-finish', label: 'Finish', icon: 'award', count: p.filter(x => x.Status === 'Finish').length, roles: ['admin', 'operator'] },
+        { id: 'manajemen-user', label: 'Manajemen User', icon: 'users', count: state.users.length, roles: ['admin'] },
+        { id: 'pengaturan-tampilan', label: 'Pengaturan Tampilan', icon: 'palette', count: 'UI', roles: ['admin'] }
+      ];
+      return menus.filter(m => m.roles.includes(role));
+    }
+
+    function renderSidebarMenu() {
+      const menus = getMenuConfigForRole(state.currentUser.Type);
+      document.getElementById('sidebar-nav-list').innerHTML = menus.map(m => {
+        const active = state.activeView === m.id;
+        return `<button onclick="navigateTo('${m.id}')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer ${active ? 'bg-[#262C27] text-white' : 'text-[#6E756F] hover:bg-[#F8F7F4] hover:text-[#262C27]'}">
+          <span class="flex items-center gap-2.5"><i data-lucide="${m.icon}" class="w-4 h-4 ${active ? 'text-[#D9622B]' : ''}"></i><span>${m.label}</span></span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold tabular-nums ${active ? 'bg-[#D9622B] text-white' : 'bg-[#F8F7F4] text-[#262C27]'}">${m.count}</span>
+        </button>`;
+      }).join('');
+      document.getElementById('sidebar-reminder-count').textContent = state.reminders.length;
+      lucide.createIcons();
+    }
+
+    function navigateTo(viewId) {
+      state.activeView = viewId;
+      toggleMobileSidebar(false);
+      ['view-dashboard', 'view-detail-status', 'view-menu-user', 'view-stage-workflow', 'view-kalender', 'view-manajemen-user', 'view-pengaturan-tampilan'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      if (viewId === 'dashboard') { document.getElementById('view-dashboard').classList.remove('hidden'); renderDashboard(); }
+      else if (viewId === 'detail-status') { document.getElementById('view-detail-status').classList.remove('hidden'); renderDetailStatusView(); }
+      else if (viewId === 'menu-user') { document.getElementById('view-menu-user').classList.remove('hidden'); renderMenuUserView(); }
+      else if (viewId === 'kalender') { document.getElementById('view-kalender').classList.remove('hidden'); renderFullCalendar(); }
+      else if (viewId === 'manajemen-user') { document.getElementById('view-manajemen-user').classList.remove('hidden'); renderManajemenUser(); }
+      else if (viewId === 'pengaturan-tampilan') { document.getElementById('view-pengaturan-tampilan').classList.remove('hidden'); renderBrandingSettingsView(); }
+      else { document.getElementById('view-stage-workflow').classList.remove('hidden'); renderStageWorkflow(viewId); }
+      renderSidebarMenu();
+    }
+
+    function toggleMobileSidebar(open) {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-[115%]', !open);
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+
+    function getStatusBadgeClass(s) {
+      return {
+        Open: 'bg-[#D9622B] text-white',
+        Receive: 'bg-[#DCEAD7] text-[#4D762D] border border-[#72AE44]/40',
+        Approve: 'bg-[#72AE44] text-white',
+        Proses: 'bg-amber-100 text-amber-800 border border-amber-300',
+        Revisi: 'bg-red-100 text-red-700 border border-red-300',
+        Finish: 'bg-[#4D762D] text-white'
+      }[s] || 'bg-[#F8F7F4] text-[#262C27]';
+    }
+
+    function getStagePct(s) {
+      return { Open: 15, Receive: 30, Approve: 50, Proses: 70, Revisi: 60, Finish: 100 }[s] || 0;
+    }
+
+    function renderDashboard() {
+      const p = state.projects;
+      const counts = {
+        Total: p.length,
+        Open: p.filter(x => x.Status === 'Open').length,
+        Receive: p.filter(x => x.Status === 'Receive').length,
+        Approve: p.filter(x => x.Status === 'Approve').length,
+        Proses: p.filter(x => x.Status === 'Proses').length,
+        Revisi: p.filter(x => x.Status === 'Revisi').length,
+        Finish: p.filter(x => x.Status === 'Finish').length
+      };
+      const kpis = [
+        { label: 'Total Project', value: counts.Total, cls: 'bg-white' },
+        { label: 'Open / Request', value: counts.Open, cls: 'bg-[#D9622B] text-white' },
+        { label: 'Receive', value: counts.Receive, cls: 'bg-white' },
+        { label: 'Approve', value: counts.Approve, cls: 'bg-white' },
+        { label: 'Proses', value: counts.Proses, cls: 'bg-white' },
+        { label: 'Revisi', value: counts.Revisi, cls: 'bg-white' },
+        { label: 'Finish', value: counts.Finish, cls: 'bg-[#DCEAD7]' }
+      ];
+      document.getElementById('kpi-cards-grid').innerHTML = kpis.map(k => `
+        <div class="${k.cls} rounded-3xl border border-[#E3DDD7] p-4">
+          <div class="text-[11px] font-medium opacity-80">${k.label}</div>
+          <div class="text-2xl font-bold tabular-nums mt-2">${k.value}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('dashboard-progress-bars').innerHTML = p.slice(0, 4).map(item => {
+        const pct = getStagePct(item.Status);
+        return `<div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold truncate pr-2">${item.Nama_Project}</span>
+            <span class="font-bold tabular-nums text-[#4D762D]">${pct}%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#F8F7F4] border border-[#E3DDD7] overflow-hidden">
+            <div class="h-full rounded-full ${item.Status === 'Open' ? 'bg-[#D9622B]' : item.Status === 'Revisi' ? 'bg-red-500' : 'bg-[#72AE44]'}" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+      }).join('') || '<div class="text-xs text-[#6E756F]">Belum ada project.</div>';
+
+      const total = Math.max(counts.Total, 1);
+      const segments = [
+        { label: 'Finish', val: counts.Finish, color: '#4D762D' },
+        { label: 'Proses', val: counts.Proses, color: '#F59E0B' },
+        { label: 'Approve', val: counts.Approve, color: '#72AE44' },
+        { label: 'Receive', val: counts.Receive, color: '#A3C988' },
+        { label: 'Revisi', val: counts.Revisi, color: '#DC2626' },
+        { label: 'Open', val: counts.Open, color: '#D9622B' }
+      ];
+      let offset = 0;
+      const r = 42, circ = 2 * Math.PI * r;
+      const circles = segments.map(s => {
+        const len = (s.val / total) * circ;
+        const el = `<circle cx="60" cy="60" r="${r}" fill="transparent" stroke="${s.color}" stroke-width="14" stroke-dasharray="${len} ${circ}" stroke-dashoffset="-${offset}" />`;
+        offset += len;
+        return el;
+      }).join('');
+      document.getElementById('dashboard-donut-wrap').innerHTML = `
+        <svg width="128" height="128" viewBox="0 0 120 120">
+          <g transform="rotate(-90 60 60)">${circles}</g>
+          <text x="60" y="57" text-anchor="middle" font-size="20" font-weight="700" fill="#262C27">${counts.Total}</text>
+          <text x="60" y="72" text-anchor="middle" font-size="9" fill="#6E756F">Project</text>
+        </svg>`;
+      document.getElementById('dashboard-donut-legend').innerHTML = segments.map(s => `
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.color}"></span><span>${s.label} (${s.val})</span></div>
+      `).join('');
+
+      renderMiniCalendar();
+
+      const stages = ['Open', 'Receive', 'Approve', 'Proses', 'Revisi', 'Finish'];
+      document.getElementById('pipeline-cards-grid').innerHTML = stages.map(st => {
+        const pct = counts.Total ? Math.round((counts[st] / counts.Total) * 100) : 0;
+        return `<div class="bg-[#F8F7F4] rounded-2xl border border-[#E3DDD7] p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${getStatusBadgeClass(st)}">${st}</span>
+            <span class="text-[11px] font-semibold text-[#6E756F] tabular-nums">${pct}%</span>
+          </div>
+          <div class="w-full h-9 rounded-xl hatch-pattern overflow-hidden mb-2 flex items-end"><div class="w-full bg-[#4D762D]/20" style="height:${pct}%"></div></div>
+          <div class="text-lg font-bold tabular-nums">${counts[st]} <span class="text-[11px] font-normal text-[#6E756F]">project</span></div>
+        </div>`;
+      }).join('');
+
+      const tabs = ['ALL', ...stages];
+      document.getElementById('report-tab-pills').innerHTML = tabs.map(t => `
+        <button onclick="handleStatusFilter('${t}')" class="px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${state.statusFilter === t ? 'bg-[#262C27] text-white' : 'bg-[#F8F7F4] border border-[#E3DDD7]'}">${t === 'ALL' ? 'Semua' : t}</button>
+      `).join('');
+
+      const filtered = p.filter(item =>
+        (state.statusFilter === 'ALL' || item.Status === state.statusFilter) &&
+        (!state.searchQuery || item.id_project.toLowerCase().includes(state.searchQuery) || item.Nama_Project.toLowerCase().includes(state.searchQuery))
+      );
+      document.getElementById('report-table-body').innerHTML = filtered.map(item => `
+        <tr class="hover:bg-[#F8F7F4]/70">
+          <td class="py-3 px-3 font-bold tabular-nums">${item.id_project}</td>
+          <td class="py-3 px-3 text-[#6E756F]">${item.Tanggal}</td>
+          <td class="py-3 px-3 font-semibold">${item.Nama_Project}</td>
+          <td class="py-3 px-3 text-[#6E756F]">${item.Estimasi_Dibutuhkan}</td>
+          <td class="py-3 px-3"><a href="${item.Link_Drive}" target="_blank" class="text-[#4D762D] font-semibold hover:underline">Buka Drive</a></td>
+          <td class="py-3 px-3 text-[#6E756F]">${(item.Fotos || []).length} Foto</td>
+          <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getStatusBadgeClass(item.Status)}">${item.Status}</span></td>
+          <td class="py-3 px-3 text-right"><button onclick="openProjectDetail('${item.id_project}')" class="px-3 py-1 rounded-full bg-[#F8F7F4] border border-[#E3DDD7] hover:bg-[#DCEAD7] text-xs font-semibold cursor-pointer">Detail</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="8" class="text-center py-6 text-[#6E756F]">Data tidak ditemukan.</td></tr>';
+    }
+
+    function getProjectTimelineData(p) {
+      return {
+        id_project: p.id_project,
+        Nama_Project: p.Nama_Project,
+        Tanggal_Submit: p.Tanggal || '-',
+        Tanggal_Receive: p.Tanggal_Receive || '-',
+        Tanggal_Approve: p.Tanggal_Approve || '-',
+        Tanggal_Proses: p.Tanggal_Proses || '-',
+        Tanggal_Revisi: p.Tanggal_Revisi || '-',
+        Tanggal_Finish: p.Tanggal_Finish || '-',
+        Status: p.Status
+      };
+    }
+
+    function getFilteredDetailStatusProjects() {
+      const nama = (document.getElementById('detail-filter-nama')?.value || '').trim().toLowerCase();
+      const start = document.getElementById('detail-filter-start')?.value || '';
+      const end = document.getElementById('detail-filter-end')?.value || '';
+      return state.projects.filter(p =>
+        (!nama || p.id_project.toLowerCase().includes(nama) || p.Nama_Project.toLowerCase().includes(nama)) &&
+        (!start || p.Tanggal >= start) &&
+        (!end || p.Tanggal <= end)
+      );
+    }
+
+    function resetDetailStatusFilter() {
+      document.getElementById('detail-filter-nama').value = '';
+      document.getElementById('detail-filter-start').value = '';
+      document.getElementById('detail-filter-end').value = '';
+      renderDetailStatusView();
+    }
+
+    function renderDetailStatusView() {
+      const rows = getFilteredDetailStatusProjects().map(getProjectTimelineData);
+      document.getElementById('detail-status-table-body').innerHTML = rows.map(r => `
+        <tr class="hover:bg-[#F8F7F4]/70">
+          <td class="py-3 px-3 font-bold tabular-nums text-[#4D762D]">${r.id_project}</td>
+          <td class="py-3 px-3 font-semibold">${r.Nama_Project}</td>
+          <td class="py-3 px-3 tabular-nums">${r.Tanggal_Submit}</td>
+          <td class="py-3 px-3 tabular-nums">${r.Tanggal_Receive}</td>
+          <td class="py-3 px-3 tabular-nums">${r.Tanggal_Approve}</td>
+          <td class="py-3 px-3 tabular-nums">${r.Tanggal_Proses}</td>
+          <td class="py-3 px-3 tabular-nums ${r.Tanggal_Revisi !== '-' ? 'text-red-700 font-medium' : 'text-[#6E756F]'}">${r.Tanggal_Revisi}</td>
+          <td class="py-3 px-3 tabular-nums ${r.Tanggal_Finish !== '-' ? 'text-[#4D762D] font-semibold' : 'text-[#6E756F]'}">${r.Tanggal_Finish}</td>
+          <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getStatusBadgeClass(r.Status)}">${r.Status}</span></td>
+        </tr>
+      `).join('') || '<tr><td colspan="9" class="text-center py-6 text-[#6E756F]">Tidak ada data sesuai filter.</td></tr>';
+    }
+
+    function exportDetailStatusExcel() {
+      const rows = getFilteredDetailStatusProjects().map(getProjectTimelineData).map(r => ({
+        'ID Project': r.id_project,
+        'Nama Project': r.Nama_Project,
+        'Tgl Submit Request': r.Tanggal_Submit,
+        'Tgl Diterima': r.Tanggal_Receive,
+        'Tgl Approve': r.Tanggal_Approve,
+        'Tgl Proses': r.Tanggal_Proses,
+        'Tgl Revisi (Gabung)': r.Tanggal_Revisi,
+        'Tgl Finish': r.Tanggal_Finish,
+        'Status': r.Status
+      }));
+      if (!rows.length) return showToast('Tidak ada data untuk diexport.', 'error');
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Detail Status Project');
+      XLSX.writeFile(wb, `Detail_Status_Project_${TODAY_STR}.xlsx`);
+      showToast('File Excel (.xlsx) berhasil diunduh.', 'success');
+    }
+
+    function exportDetailStatusPDF() {
+      const rows = getFilteredDetailStatusProjects().map(getProjectTimelineData);
+      if (!rows.length) return showToast('Tidak ada data untuk diexport.', 'error');
+      const jsPDF = window.jspdf.jsPDF;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      doc.setFontSize(14);
+      doc.text('Detail Status Project HSE — Sunrise Steel', 14, 15);
+      doc.autoTable({
+        startY: 22,
+        head: [['ID', 'Nama Project', 'Submit', 'Diterima', 'Approve', 'Proses', 'Revisi', 'Finish', 'Status']],
+        body: rows.map(r => [r.id_project, r.Nama_Project, r.Tanggal_Submit, r.Tanggal_Receive, r.Tanggal_Approve, r.Tanggal_Proses, r.Tanggal_Revisi, r.Tanggal_Finish, r.Status]),
+        styles: { fontSize: 8, cellPadding: 2.5 },
+        headStyles: { fillColor: [77, 118, 45] }
+      });
+      doc.save(`Detail_Status_Project_${TODAY_STR}.pdf`);
+      showToast('File PDF berhasil diunduh.', 'success');
+    }
+
+    function exportReportCSV() {
+      const rows = [['id_project', 'Tanggal', 'Nama_Project', 'Estimasi', 'Link_Drive', 'Status']];
+      state.projects.forEach(p => rows.push([p.id_project, p.Tanggal, `"${p.Nama_Project}"`, p.Estimasi_Dibutuhkan, p.Link_Drive, p.Status]));
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Laporan_HSE_${TODAY_STR}.csv`;
+      a.click();
+    }
+
+    function getMonthNameID(i) {
+      return ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][i];
+    }
+
+    function changeCalendarMonth(d) {
+      state.calMonth += d;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      state.activeView === 'kalender' ? renderFullCalendar() : renderMiniCalendar();
+    }
+
+    function renderMiniCalendar() {
+      document.getElementById('mini-cal-month-label').textContent = `${getMonthNameID(state.calMonth)} ${state.calYear}`;
+      const first = new Date(state.calYear, state.calMonth, 1).getDay();
+      const days = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      let html = '<div></div>'.repeat(first);
+      for (let d = 1; d <= days; d++) {
+        const ds = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const has = state.reminders.some(r => r.Tanggal === ds);
+        const today = ds === TODAY_STR;
+        html += `<button onclick="openReminderPopupForDate('${ds}')" class="h-8 rounded-xl flex flex-col items-center justify-center cursor-pointer ${today ? 'bg-[#262C27] text-white font-bold' : has ? 'bg-[#DCEAD7] font-semibold' : 'hover:bg-[#F8F7F4]'}">
+          <span>${d}</span>${has ? `<span class="w-1.5 h-1.5 rounded-full ${today ? 'bg-[#D9622B]' : 'bg-[#4D762D]'}"></span>` : ''}
+        </button>`;
+      }
+      document.getElementById('mini-calendar-grid').innerHTML = html;
+    }
+
+    function renderFullCalendar() {
+      document.getElementById('full-cal-month-label').textContent = `${getMonthNameID(state.calMonth)} ${state.calYear}`;
+      const first = new Date(state.calYear, state.calMonth, 1).getDay();
+      const days = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      let html = '<div class="h-20 rounded-2xl bg-[#F8F7F4]/40"></div>'.repeat(first);
+      for (let d = 1; d <= days; d++) {
+        const ds = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const rems = state.reminders.filter(r => r.Tanggal === ds);
+        html += `<div onclick="openReminderPopupForDate('${ds}')" class="min-h-[82px] p-2 rounded-2xl border cursor-pointer ${ds === TODAY_STR ? 'border-[#D9622B] bg-[#D9622B]/5' : 'border-[#E3DDD7] bg-[#F8F7F4] hover:bg-[#DCEAD7]/40'}">
+          <div class="text-xs font-bold mb-1">${d}</div>
+          ${rems.slice(0, 2).map(r => `<div class="text-[9px] px-1.5 py-0.5 rounded truncate font-semibold mb-0.5 ${getStatusBadgeClass(r.Status_Project)}">${r.id_project}</div>`).join('')}
+        </div>`;
+      }
+      document.getElementById('full-calendar-grid').innerHTML = html;
+      document.getElementById('total-reminder-pill').textContent = state.reminders.length;
+      document.getElementById('full-reminder-list').innerHTML = state.reminders.slice().reverse().map(r => `
+        <div onclick="openReminderPopupForDate('${r.Tanggal}')" class="p-3 rounded-2xl bg-[#F8F7F4] border border-[#E3DDD7] cursor-pointer">
+          <div class="flex justify-between mb-1"><span class="text-[11px] font-bold text-[#4D762D]">${r.id_project}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${getStatusBadgeClass(r.Status_Project)}">${r.Status_Project}</span></div>
+          <div class="text-xs font-semibold">${r.Nama_Project}</div>
+          <div class="text-[11px] text-[#6E756F]">${r.Tanggal}</div>
+        </div>
+      `).join('');
+    }
+
+    function generateNextId(prefix, list, key, pad) {
+      let max = 0;
+      list.forEach(x => { const m = String(x[key] || '').match(/\d+/); if (m) max = Math.max(max, parseInt(m[0], 10)); });
+      return prefix + String(max + 1).padStart(pad, '0');
+    }
+
+    function renderMenuUserView() {
+      document.getElementById('input-project-id').value = generateNextId('P', state.projects, 'id_project', 4);
+      document.getElementById('user-request-list').innerHTML = state.projects.slice().reverse().map(p => `
+        <div onclick="openProjectDetail('${p.id_project}')" class="p-4 rounded-2xl bg-[#F8F7F4] border border-[#E3DDD7] hover:bg-[#DCEAD7]/40 cursor-pointer flex justify-between items-center">
+          <div>
+            <div class="flex items-center gap-2 mb-1"><span class="text-xs font-bold text-[#4D762D]">${p.id_project}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${getStatusBadgeClass(p.Status)}">${p.Status}</span></div>
+            <div class="text-sm font-semibold">${p.Nama_Project}</div>
+            <div class="text-[11px] text-[#6E756F]">Estimasi: ${p.Estimasi_Dibutuhkan} • ${(p.Fotos || []).length} Foto</div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-[#6E756F]"></i>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function handlePhotoUpload(e) {
+      Array.from(e.target.files || []).forEach(file => {
+        if (state.uploadedPhotos.length >= 3) return showToast('Maksimal 3 foto.', 'error');
+        if (file.size > 1024 * 1024) return showToast(`${file.name} melebihi 1 MB.`, 'error');
+        const r = new FileReader();
+        r.onload = ev => { state.uploadedPhotos.push(ev.target.result); renderPhotoPreviews(); };
+        r.readAsDataURL(file);
+      });
+      e.target.value = '';
+    }
+
+    function renderPhotoPreviews() {
+      document.getElementById('photo-counter-label').textContent = `${state.uploadedPhotos.length} / 3`;
+      document.getElementById('photo-preview-grid').innerHTML = state.uploadedPhotos.map((src, i) => `
+        <div class="relative h-20 rounded-xl overflow-hidden border border-[#E3DDD7]">
+          <img src="${src}" class="w-full h-full object-cover" />
+          <button type="button" onclick="state.uploadedPhotos.splice(${i},1);renderPhotoPreviews()" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] cursor-pointer">×</button>
+        </div>
+      `).join('');
+    }
+
+    async function handleCreateProject(e) {
+      e.preventDefault();
+      const proj = {
+        Tanggal: document.getElementById('input-project-tanggal').value,
+        id_project: generateNextId('P', state.projects, 'id_project', 4),
+        Nama_Project: document.getElementById('input-project-nama').value.trim(),
+        Deskripsi: document.getElementById('input-project-deskripsi').value.trim(),
+        Link_Drive: document.getElementById('input-project-drive').value.trim(),
+        Fotos: [...state.uploadedPhotos],
+        Estimasi_Dibutuhkan: document.getElementById('input-project-estimasi').value,
+        Status: 'Open', Created_By: state.currentUser.Nama,
+        Tanggal_Receive: '', Tanggal_Approve: '', Tanggal_Proses: '', Tanggal_Revisi: '', Tanggal_Finish: ''
+      };
+      const rem = { Id_Reminder: generateNextId('R', state.reminders, 'Id_Reminder', 4), Tanggal: proj.Estimasi_Dibutuhkan, id_project: proj.id_project, Nama_Project: proj.Nama_Project, Status_Project: 'Open' };
+      const btn = document.getElementById('btn-submit-project');
+      btn.disabled = true;
+      try {
+        const res = await apiFetch('/projects', { method: 'POST', body: JSON.stringify({ project: proj, reminder: rem }) });
+        if (res.status !== 'success') return showToast(res.message || 'Gagal menyimpan project.', 'error');
+        proj.id_project = res.id_project;
+        proj.Fotos = res.fotos || [];
+        rem.id_project = res.id_project;
+        state.projects.push(proj);
+        state.reminders.push(rem);
+        state.uploadedPhotos = [];
+        document.getElementById('form-new-project').reset();
+        document.getElementById('input-project-tanggal').value = TODAY_STR;
+        document.getElementById('input-project-estimasi').value = addDaysStr(7);
+        renderPhotoPreviews();
+        renderMenuUserView();
+        renderSidebarMenu();
+        showToast(`Request ${proj.id_project} berhasil disimpan!`, 'success');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderStageWorkflow(viewId) {
+      const cfg = {
+        'menu-operator': { title: 'Operator (Receive)', desc: 'Terima project berstatus Open.', statuses: ['Open'] },
+        'menu-approval': { title: 'Approval', desc: 'Setujui project berstatus Receive.', statuses: ['Receive'] },
+        'menu-proses': { title: 'Proses', desc: 'Selesaikan ke Finish atau Revisi.', statuses: ['Approve', 'Proses'] },
+        'menu-revisi': { title: 'Revisi', desc: 'Daftar project tahap revisi.', statuses: ['Revisi'] },
+        'menu-finish': { title: 'Finish', desc: 'Daftar project selesai.', statuses: ['Finish'] }
+      }[viewId];
+      if (!cfg) return;
+      document.getElementById('stage-header-title').textContent = cfg.title;
+      document.getElementById('stage-header-desc').textContent = cfg.desc;
+      const list = state.projects.filter(p => cfg.statuses.includes(p.Status));
+      document.getElementById('stage-header-badge').textContent = `${list.length} Project`;
+      document.getElementById('stage-project-cards').innerHTML = list.map(p => `
+        <div class="bg-[#F8F7F4] rounded-2xl border border-[#E3DDD7] p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-[#4D762D]">${p.id_project}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${getStatusBadgeClass(p.Status)}">${p.Status}</span></div>
+            <h4 class="text-sm font-semibold mb-1">${p.Nama_Project}</h4>
+            <p class="text-xs text-[#6E756F]">Estimasi: <strong>${p.Estimasi_Dibutuhkan}</strong></p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-[#E3DDD7]">
+            <button onclick="openProjectDetail('${p.id_project}')" class="px-3 py-1.5 rounded-xl bg-white border border-[#E3DDD7] text-xs cursor-pointer">Detail</button>
+            ${p.Status === 'Open' ? `<button onclick="changeProjectStatus('${p.id_project}','Receive')" class="px-3 py-1.5 rounded-xl bg-[#4D762D] text-white text-xs font-semibold cursor-pointer">Receive</button>` : ''}
+            ${p.Status === 'Receive' ? `<button onclick="changeProjectStatus('${p.id_project}','Approve')" class="px-3 py-1.5 rounded-xl bg-[#72AE44] text-white text-xs font-semibold cursor-pointer">Approve</button>` : ''}
+            ${p.Status === 'Approve' ? `<button onclick="changeProjectStatus('${p.id_project}','Proses')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-semibold cursor-pointer">Proses</button>` : ''}
+            ${p.Status === 'Proses' ? `<button onclick="changeProjectStatus('${p.id_project}','Finish')" class="px-3 py-1.5 rounded-xl bg-[#4D762D] text-white text-xs font-semibold cursor-pointer">Finish</button><button onclick="changeProjectStatus('${p.id_project}','Revisi')" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-semibold cursor-pointer">Revisi</button>` : ''}
+            ${p.Status === 'Revisi' ? `<button onclick="changeProjectStatus('${p.id_project}','Proses')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-semibold cursor-pointer">Proses Ulang</button>` : ''}
+          </div>
+        </div>
+      `).join('') || '<div class="col-span-full text-center py-8 text-xs text-[#6E756F]">Tidak ada project.</div>';
+    }
+
+    async function changeProjectStatus(idProject, newStatus) {
+      const p = state.projects.find(x => x.id_project === idProject);
+      if (!p) return;
+      const rem = { Id_Reminder: generateNextId('R', state.reminders, 'Id_Reminder', 4), Tanggal: TODAY_STR, id_project: idProject, Nama_Project: p.Nama_Project, Status_Project: newStatus };
+      const res = await apiFetch(`/projects/${idProject}/status`, { method: 'PUT', body: JSON.stringify({ newStatus, reminder: rem }) });
+      if (res.status !== 'success') return showToast(res.message || 'Gagal update status.', 'error');
+      p.Status = newStatus;
+      if (newStatus === 'Receive' && !p.Tanggal_Receive) p.Tanggal_Receive = TODAY_STR;
+      if (newStatus === 'Approve' && !p.Tanggal_Approve) p.Tanggal_Approve = TODAY_STR;
+      if (newStatus === 'Proses' && !p.Tanggal_Proses) p.Tanggal_Proses = TODAY_STR;
+      if (newStatus === 'Revisi') p.Tanggal_Revisi = p.Tanggal_Revisi ? `${p.Tanggal_Revisi}, ${TODAY_STR}` : TODAY_STR;
+      if (newStatus === 'Finish') p.Tanggal_Finish = TODAY_STR;
+      state.reminders.push(rem);
+      navigateTo(state.activeView);
+      showToast(`Status ${idProject} diperbarui ke ${newStatus}.`, 'success');
+    }
+
+    function renderManajemenUser() {
+      if (!state.editingUserId) document.getElementById('input-user-id').value = generateNextId('U', state.users, 'Id_User', 3);
+      document.getElementById('user-table-body').innerHTML = state.users.map(u => `
+        <tr class="hover:bg-[#F8F7F4]">
+          <td class="py-3 px-3 font-bold tabular-nums">${u.Id_User}</td>
+          <td class="py-3 px-3 capitalize">${u.Type}</td>
+          <td class="py-3 px-3 font-semibold">${u.Nama}</td>
+          <td class="py-3 px-3">${u.Jenis_Kelamin}</td>
+          <td class="py-3 px-3">${u.Jabatan}</td>
+          <td class="py-3 px-3">${u.Departemen}</td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <button onclick="editUser('${u.Id_User}')" class="text-[#4D762D] hover:underline font-semibold mr-2 cursor-pointer">Edit</button>
+            ${u.Id_User !== 'U001' ? `<button onclick="deleteUser('${u.Id_User}')" class="text-red-600 hover:underline cursor-pointer">Hapus</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editUser(id) {
+      const u = state.users.find(x => x.Id_User === id);
+      if (!u) return;
+      state.editingUserId = id;
+      document.getElementById('input-user-id').value = u.Id_User;
+      document.getElementById('input-user-type').value = u.Type;
+      document.getElementById('input-user-nama').value = u.Nama;
+      document.getElementById('input-user-username').value = u.username;
+      document.getElementById('input-user-password').value = '';
+      document.getElementById('input-user-jk').value = u.Jenis_Kelamin;
+      document.getElementById('input-user-jabatan').value = u.Jabatan;
+      document.getElementById('input-user-dept').value = u.Departemen;
+      document.getElementById('user-form-title').textContent = `Edit User (${id})`;
+      document.getElementById('btn-save-user').textContent = 'Update User';
+      document.getElementById('btn-cancel-edit-user').classList.remove('hidden');
+    }
+
+    function cancelEditUser() {
+      state.editingUserId = null;
+      document.getElementById('form-new-user').reset();
+      document.getElementById('user-form-title').textContent = 'Tambah User Baru';
+      document.getElementById('btn-save-user').textContent = 'Simpan User Baru';
+      document.getElementById('btn-cancel-edit-user').classList.add('hidden');
+      renderManajemenUser();
+    }
+
+    async function handleSaveUser(e) {
+      e.preventDefault();
+      const user = {
+        Id_User: state.editingUserId || generateNextId('U', state.users, 'Id_User', 3),
+        Type: document.getElementById('input-user-type').value,
+        Nama: document.getElementById('input-user-nama').value.trim(),
+        username: document.getElementById('input-user-username').value.trim(),
+        password: document.getElementById('input-user-password').value.trim(),
+        Jenis_Kelamin: document.getElementById('input-user-jk').value,
+        Jabatan: document.getElementById('input-user-jabatan').value.trim(),
+        Departemen: document.getElementById('input-user-dept').value.trim()
+      };
+      if (state.editingUserId) {
+        const res = await apiFetch(`/users/${user.Id_User}`, { method: 'PUT', body: JSON.stringify({ user }) });
+        if (res.status !== 'success') return showToast(res.message || 'Gagal update user.', 'error');
+        const i = state.users.findIndex(x => x.Id_User === user.Id_User);
+        if (i !== -1) state.users[i] = user;
+        cancelEditUser();
+        showToast('User berhasil diperbarui.', 'success');
+      } else {
+        const res = await apiFetch('/users', { method: 'POST', body: JSON.stringify({ user }) });
+        if (res.status !== 'success') return showToast(res.message || 'Gagal tambah user.', 'error');
+        if (res.Id_User) user.Id_User = res.Id_User;
+        state.users.push(user);
+        document.getElementById('form-new-user').reset();
+        renderManajemenUser();
+        showToast(`User ${user.Id_User} ditambahkan.`, 'success');
+      }
+      renderSidebarMenu();
+    }
+
+    async function deleteUser(id) {
+      const res = await apiFetch(`/users/${id}`, { method: 'DELETE' });
+      if (res.status !== 'success') return showToast(res.message || 'Gagal hapus user.', 'error');
+      state.users = state.users.filter(u => u.Id_User !== id);
+      renderManajemenUser();
+      renderSidebarMenu();
+      showToast(`User ${id} dihapus.`, 'info');
+    }
+
+    function applyLoginBranding() {
+      const ls = document.getElementById('login-screen');
+      const lb = document.getElementById('login-logo-box');
+      ls.style.backgroundImage = state.settings.login_bg ? `url('${state.settings.login_bg}')` : '';
+      lb.innerHTML = state.settings.login_logo ? `<img src="${state.settings.login_logo}" class="w-full h-full object-cover" />` : `<i data-lucide="sun" class="w-5 h-5"></i>`;
+      lucide.createIcons();
+    }
+
+    function renderBrandingSettingsView() {
+      document.getElementById('input-branding-logo-url').value = state.settings.login_logo || '';
+      document.getElementById('input-branding-bg-url').value = state.settings.login_bg || '';
+      updateBrandingPreview();
+    }
+
+    function handleBrandingFile(e, target) {
+      const file = e.target.files[0];
+      if (!file || file.size > 1024 * 1024) return showToast('Maksimal 1 MB.', 'error');
+      const r = new FileReader();
+      r.onload = ev => {
+        if (target === 'logo') { document.getElementById('input-branding-logo-url').value = ev.target.result; }
+        else { document.getElementById('input-branding-bg-url').value = ev.target.result; }
+        updateBrandingPreview();
+      };
+      r.readAsDataURL(file);
+    }
+
+    function updateBrandingPreview() {
+      const bg = document.getElementById('input-branding-bg-url').value.trim();
+      const logo = document.getElementById('input-branding-logo-url').value.trim();
+      document.getElementById('branding-preview-box').style.backgroundImage = bg ? `url('${bg}')` : '';
+      document.getElementById('branding-preview-logo').innerHTML = logo ? `<img src="${logo}" class="w-full h-full object-cover" />` : `<i data-lucide="sun" class="w-6 h-6"></i>`;
+      lucide.createIcons();
+    }
+
+    async function handleSaveBranding(e) {
+      e.preventDefault();
+      const settings = {
+        login_logo: document.getElementById('input-branding-logo-url').value.trim(),
+        login_bg: document.getElementById('input-branding-bg-url').value.trim()
+      };
+      const res = await apiFetch('/settings', { method: 'POST', body: JSON.stringify({ settings }) });
+      if (res.status !== 'success') return showToast(res.message || 'Gagal simpan tampilan.', 'error');
+      state.settings = res.settings;
+      applyLoginBranding();
+      showToast('Tampilan login tersimpan!', 'success');
+    }
+
+    async function resetBrandingSettings() {
+      state.settings = { login_logo: '', login_bg: '' };
+      await apiFetch('/settings', { method: 'POST', body: JSON.stringify({ settings: state.settings }) });
+      renderBrandingSettingsView();
+      applyLoginBranding();
+    }
+
+    function openTodayReminderPopup() { openReminderPopupForDate(TODAY_STR); }
+    function openReminderPopupForDate(ds) {
+      const rems = state.reminders.filter(r => r.Tanggal === ds);
+      document.getElementById('popup-reminder-title').textContent = `Reminder Tanggal ${ds}`;
+      document.getElementById('popup-reminder-subtitle').textContent = `${rems.length} penanda ditemukan.`;
+      document.getElementById('popup-reminder-content').innerHTML = rems.map(r => `
+        <div onclick="closeModal('reminder-popup-modal');openProjectDetail('${r.id_project}')" class="p-3 rounded-2xl bg-[#F8F7F4] border border-[#E3DDD7] hover:bg-[#DCEAD7]/50 cursor-pointer flex justify-between items-center">
+          <div><div class="text-xs font-bold text-[#4D762D]">${r.id_project}</div><div class="text-xs font-semibold">${r.Nama_Project}</div></div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${getStatusBadgeClass(r.Status_Project)}">${r.Status_Project}</span>
+        </div>
+      `).join('') || '<div class="text-xs text-[#6E756F] text-center py-6">Tidak ada reminder.</div>';
+      const m = document.getElementById('reminder-popup-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function openProjectDetail(id) {
+      const p = state.projects.find(x => x.id_project === id);
+      if (!p) return;
+      document.getElementById('detail-id-badge').textContent = p.id_project;
+      const b = document.getElementById('detail-status-badge');
+      b.textContent = p.Status;
+      b.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold ${getStatusBadgeClass(p.Status)}`;
+      document.getElementById('detail-nama-project').textContent = p.Nama_Project;
+      document.getElementById('detail-tanggal').textContent = p.Tanggal;
+      document.getElementById('detail-estimasi').textContent = p.Estimasi_Dibutuhkan;
+      document.getElementById('detail-deskripsi').textContent = p.Deskripsi;
+      document.getElementById('detail-link-drive').href = p.Link_Drive || '#';
+      document.getElementById('detail-fotos-grid').innerHTML = (p.Fotos || []).map(url => `
+        <a href="${url}" target="_blank" class="block h-28 rounded-2xl overflow-hidden border border-[#E3DDD7]"><img src="${url}" class="w-full h-full object-cover" /></a>
+      `).join('') || '<div class="col-span-full text-xs text-[#6E756F]">Tidak ada foto.</div>';
+      const m = document.getElementById('project-detail-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function handleGlobalSearch(v) {
+      state.searchQuery = (v || '').trim().toLowerCase();
+      if (state.activeView === 'dashboard') renderDashboard();
+    }
+
+    function handleStatusFilter(v) {
+      state.statusFilter = v;
+      if (state.activeView === 'dashboard') renderDashboard();
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'error' ? 'bg-red-600 text-white' : type === 'success' ? 'bg-[#262C27] text-white' : 'bg-white border border-[#E3DDD7]';
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs font-medium ${cls}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+  </script>
+</body>
+</html>
