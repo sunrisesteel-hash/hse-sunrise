@@ -87,31 +87,7 @@
             Pantau pengajuan project keselamatan kerja, validasi operator, approval, progres pengerjaan, revisi gabungan, hingga kalender reminder terpadu.
           </p>
         </div>
-        <div class="mt-8 pt-6 border-t border-white/10">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-[11px] uppercase tracking-wider text-zinc-300 font-semibold">Akun Awal</span>
-            <span id="preview-badge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-[#72AE44] text-white font-semibold">Live Mode</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <button type="button" onclick="quickFillLogin('admin', 'admin2026')" class="text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer">
-              <div class="font-semibold text-[#D9622B]">Admin</div>
-              <div class="text-[11px] text-zinc-300">admin / admin2026</div>
-            </button>
-            <button type="button" onclick="quickFillLogin('pengguna', 'edudigital')" class="text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer">
-              <div class="font-semibold text-[#72AE44]">Pengguna</div>
-              <div class="text-[11px] text-zinc-300">pengguna / edudigital</div>
-            </button>
-            <button type="button" onclick="quickFillLogin('operator', 'edudigital')" class="text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer">
-              <div class="font-semibold text-white">Operator</div>
-              <div class="text-[11px] text-zinc-300">operator / edudigital</div>
-            </button>
-            <button type="button" onclick="quickFillLogin('approval', 'edudigital')" class="text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer">
-              <div class="font-semibold text-[#DCEAD7]">Approval</div>
-              <div class="text-[11px] text-zinc-300">approval / edudigital</div>
-            </button>
-          </div>
-        </div>
-      </div>
+               
 
       <div class="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-center bg-[#F8F7F4]">
         <div class="mb-6">
@@ -750,13 +726,17 @@
       const badge = document.getElementById('preview-badge');
       const label = document.getElementById('connection-mode-label');
       if (IS_PREVIEW) {
-        badge.textContent = 'Preview Mode';
-        badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-[#DCEAD7] text-[#262C27] font-semibold';
-        label.textContent = 'Mode Preview (Data Dummy)';
+        if (badge) {
+          badge.textContent = 'Preview Mode';
+          badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-[#DCEAD7] text-[#262C27] font-semibold';
+        }
+        if (label) label.textContent = 'Mode Preview (Data Dummy)';
       } else {
-        badge.textContent = 'Live Mode';
-        badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-[#72AE44] text-white font-semibold';
-        label.textContent = 'Terhubung ke Vercel API + TiDB Cloud';
+        if (badge) {
+          badge.textContent = 'Live Mode';
+          badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-[#72AE44] text-white font-semibold';
+        }
+        if (label) label.textContent = 'Terhubung ke Vercel API + TiDB Cloud';
       }
     }
 
