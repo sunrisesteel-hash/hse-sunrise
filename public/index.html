@@ -62,7 +62,7 @@
 <body class="bg-[#F2ECE7] text-[#262C27] selection:bg-[#D9622B] selection:text-white">
   <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
- <!-- ==================== LOGIN SCREEN ==================== -->
+  <!-- ==================== LOGIN SCREEN ==================== -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-cover bg-center bg-no-repeat">
     <div class="w-full max-w-4xl bg-white rounded-3xl border border-[#E3DDD7] overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-sm">
       <!-- Kolom Kiri (Gelap) -->
@@ -118,14 +118,6 @@
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </form>
-      </div>
-    </div>
-  </div>
-
-        <div class="mt-6 p-3.5 rounded-2xl bg-white border border-[#E3DDD7] flex items-center justify-between text-xs">
-          <span class="text-[#6E756F]">Status Backend:</span>
-          <span id="connection-mode-label" class="font-semibold text-[#4D762D]">Terhubung ke Vercel API + TiDB Cloud</span>
-        </div>
       </div>
     </div>
   </div>
@@ -187,7 +179,7 @@
           <div class="flex items-center gap-2.5 min-w-0">
             <div id="user-avatar-initials" class="w-9 h-9 rounded-full bg-[#262C27] text-white text-xs font-semibold flex items-center justify-center shrink-0">AD</div>
             <div class="min-w-0">
-              <div id="user-display-name" class="text-xs font-semibold truncate">Budi Santoso</div>
+              <div id="user-display-name" class="text-xs font-semibold truncate">User</div>
               <div id="user-display-jabatan" class="text-[11px] text-[#6E756F] truncate">HSE</div>
             </div>
           </div>
@@ -240,7 +232,6 @@
       <section id="view-dashboard" class="space-y-4">
         <div id="kpi-cards-grid" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3"></div>
 
-        <!-- Bento FlowTask Row: Progress | Status Overview | Mini Calendar -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-4 bg-white rounded-3xl border border-[#E3DDD7] p-5">
             <div class="flex items-center justify-between mb-3">
@@ -277,7 +268,6 @@
           </div>
         </div>
 
-        <!-- Pipeline 6 Tahap -->
         <div class="bg-white rounded-3xl border border-[#E3DDD7] p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
@@ -293,7 +283,6 @@
           <div id="pipeline-cards-grid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3"></div>
         </div>
 
-        <!-- Tabel Laporan -->
         <div class="bg-white rounded-3xl border border-[#E3DDD7] p-5">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
@@ -322,7 +311,7 @@
         </div>
       </section>
 
-      <!-- VIEW 2: DETAIL STATUS PROJECT (FILTER + EXPORT EXCEL & PDF) -->
+      <!-- VIEW 2: DETAIL STATUS PROJECT -->
       <section id="view-detail-status" class="hidden space-y-4">
         <div class="bg-white rounded-3xl border border-[#E3DDD7] p-6">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -565,7 +554,7 @@
             <form onsubmit="handleSaveBranding(event)" class="space-y-4">
               <div>
                 <label class="block text-xs font-medium mb-1">URL / Upload Logo</label>
-                <input type="text" id="input-branding-logo-url" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs mb-2" />
+                <input type="text" id="input-branding-logo-url" oninput="updateBrandingPreview()" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs mb-2" />
                 <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-[#72AE44] bg-[#DCEAD7]/30 text-xs font-medium text-[#4D762D] cursor-pointer">
                   <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                   <span>Pilih Logo (Maks 1 MB)</span>
@@ -574,7 +563,7 @@
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">URL / Upload Background</label>
-                <input type="text" id="input-branding-bg-url" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs mb-2" />
+                <input type="text" id="input-branding-bg-url" oninput="updateBrandingPreview()" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E3DDD7] text-xs mb-2" />
                 <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-[#72AE44] bg-[#DCEAD7]/30 text-xs font-medium text-[#4D762D] cursor-pointer">
                   <i data-lucide="image" class="w-3.5 h-3.5"></i>
                   <span>Pilih Background (Maks 1 MB)</span>
@@ -668,8 +657,7 @@
 
   <script>
     // KONFIGURASI APLIKASI
-    var IS_PREVIEW = false; // Sudah diatur Live untuk Vercel + TiDB Cloud
-    var API_URL = '/api';   // Same-origin di Vercel
+    var API_URL = '/api';
     var API_KEY = 'rahasia12345'; // Samakan dengan APP_API_KEY di Vercel
 
     const TODAY_STR = new Date().toISOString().split('T')[0];
@@ -717,7 +705,6 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
-      updateConnectionBanner();
       document.getElementById('input-project-tanggal').value = TODAY_STR;
       document.getElementById('input-project-estimasi').value = addDaysStr(7);
       try {
@@ -727,33 +714,10 @@
       applyLoginBranding();
     });
 
-    function updateConnectionBanner() {
-      const badge = document.getElementById('preview-badge');
-      const label = document.getElementById('connection-mode-label');
-      if (IS_PREVIEW) {
-        if (badge) {
-          badge.textContent = 'Preview Mode';
-          badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-[#DCEAD7] text-[#262C27] font-semibold';
-        }
-        if (label) label.textContent = 'Mode Preview (Data Dummy)';
-      } else {
-        if (badge) {
-          badge.textContent = 'Live Mode';
-          badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-[#72AE44] text-white font-semibold';
-        }
-        if (label) label.textContent = 'Terhubung ke Vercel API + TiDB Cloud';
-      }
-    }
-
     async function apiFetch(path, options = {}) {
       const headers = Object.assign({ 'Content-Type': 'application/json', 'x-api-key': API_KEY }, options.headers || {});
       const resp = await fetch(`${API_URL}${path}`, Object.assign({}, options, { headers }));
       return resp.json();
-    }
-
-    function quickFillLogin(u, p) {
-      document.getElementById('login-username').value = u;
-      document.getElementById('login-password').value = p;
     }
 
     async function handleLogin(e) {
@@ -871,6 +835,17 @@
 
     function getStagePct(s) {
       return { Open: 15, Receive: 30, Approve: 50, Proses: 70, Revisi: 60, Finish: 100 }[s] || 0;
+    }
+
+    function normalizeDriveImgUrl(url) {
+      if (!url) return '';
+      const str = String(url).trim();
+      if (str.startsWith('data:image')) return str;
+      const match = str.match(/[?&]id=([a-zA-Z0-9_-]+)/) || str.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match && match[1] && str.includes('drive.google.com')) {
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+      }
+      return str;
     }
 
     function renderDashboard() {
@@ -1338,17 +1313,6 @@
       showToast(`User ${id} dihapus.`, 'info');
     }
 
-    function normalizeDriveImgUrl(url) {
-      if (!url) return '';
-      const str = String(url).trim();
-      if (str.startsWith('data:image')) return str;
-      const match = str.match(/[?&]id=([a-zA-Z0-9_-]+)/) || str.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      if (match && match[1] && str.includes('drive.google.com')) {
-        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
-      }
-      return str;
-    }
-    
     function applyLoginBranding() {
       const ls = document.getElementById('login-screen');
       const lb = document.getElementById('login-logo-box');
@@ -1401,6 +1365,7 @@
       }
       lucide.createIcons();
     }
+
     async function handleSaveBranding(e) {
       e.preventDefault();
       const settings = {
@@ -1449,9 +1414,10 @@
       document.getElementById('detail-estimasi').textContent = p.Estimasi_Dibutuhkan;
       document.getElementById('detail-deskripsi').textContent = p.Deskripsi;
       document.getElementById('detail-link-drive').href = p.Link_Drive || '#';
-      document.getElementById('detail-fotos-grid').innerHTML = (p.Fotos || []).map(url => `
-        <a href="${url}" target="_blank" class="block h-28 rounded-2xl overflow-hidden border border-[#E3DDD7]"><img src="${url}" class="w-full h-full object-cover" /></a>
-      `).join('') || '<div class="col-span-full text-xs text-[#6E756F]">Tidak ada foto.</div>';
+      document.getElementById('detail-fotos-grid').innerHTML = (p.Fotos || []).map(url => {
+        const imgSrc = normalizeDriveImgUrl(url);
+        return `<a href="${url}" target="_blank" class="block h-28 rounded-2xl overflow-hidden border border-[#E3DDD7]"><img src="${imgSrc}" referrerpolicy="no-referrer" class="w-full h-full object-cover" /></a>`;
+      }).join('') || '<div class="col-span-full text-xs text-[#6E756F]">Tidak ada foto.</div>';
       const m = document.getElementById('project-detail-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
       lucide.createIcons();
