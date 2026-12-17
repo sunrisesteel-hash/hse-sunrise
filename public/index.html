@@ -1333,11 +1333,32 @@
       showToast(`User ${id} dihapus.`, 'info');
     }
 
+    function normalizeDriveImgUrl(url) {
+      if (!url) return '';
+      const str = String(url).trim();
+      if (str.startsWith('data:image')) return str;
+      const match = str.match(/[?&]id=([a-zA-Z0-9_-]+)/) || str.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match && match[1] && str.includes('drive.google.com')) {
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+      }
+      return str;
+    }
+    
     function applyLoginBranding() {
       const ls = document.getElementById('login-screen');
       const lb = document.getElementById('login-logo-box');
-      ls.style.backgroundImage = state.settings.login_bg ? `url('${state.settings.login_bg}')` : '';
-      lb.innerHTML = state.settings.login_logo ? `<img src="${state.settings.login_logo}" class="w-full h-full object-cover" />` : `<i data-lucide="sun" class="w-5 h-5"></i>`;
+      const bgUrl = normalizeDriveImgUrl(state.settings.login_bg);
+      const logoUrl = normalizeDriveImgUrl(state.settings.login_logo);
+
+      ls.style.backgroundImage = bgUrl ? `url('${bgUrl}')` : '';
+
+      if (logoUrl) {
+        lb.className = 'w-12 h-12 rounded-2xl bg-white p-1.5 flex items-center justify-center overflow-hidden shrink-0';
+        lb.innerHTML = `<img src="${logoUrl}" referrerpolicy="no-referrer" class="w-full h-full object-contain" alt="Logo" />`;
+      } else {
+        lb.className = 'w-10 h-10 rounded-2xl bg-[#D9622B] text-white flex items-center justify-center font-bold overflow-hidden shrink-0';
+        lb.innerHTML = `<i data-lucide="sun" class="w-5 h-5"></i>`;
+      }
       lucide.createIcons();
     }
 
@@ -1360,13 +1381,21 @@
     }
 
     function updateBrandingPreview() {
-      const bg = document.getElementById('input-branding-bg-url').value.trim();
-      const logo = document.getElementById('input-branding-logo-url').value.trim();
+      const bg = normalizeDriveImgUrl(document.getElementById('input-branding-bg-url').value.trim());
+      const logo = normalizeDriveImgUrl(document.getElementById('input-branding-logo-url').value.trim());
+      const prevLogo = document.getElementById('branding-preview-logo');
+
       document.getElementById('branding-preview-box').style.backgroundImage = bg ? `url('${bg}')` : '';
-      document.getElementById('branding-preview-logo').innerHTML = logo ? `<img src="${logo}" class="w-full h-full object-cover" />` : `<i data-lucide="sun" class="w-6 h-6"></i>`;
+
+      if (logo) {
+        prevLogo.className = 'w-12 h-12 rounded-2xl bg-white border border-[#E3DDD7] p-1 flex items-center justify-center shrink-0 overflow-hidden';
+        prevLogo.innerHTML = `<img src="${logo}" referrerpolicy="no-referrer" class="w-full h-full object-contain" alt="Logo" />`;
+      } else {
+        prevLogo.className = 'w-12 h-12 rounded-2xl bg-[#D9622B] text-white flex items-center justify-center shrink-0 overflow-hidden';
+        prevLogo.innerHTML = `<i data-lucide="sun" class="w-6 h-6"></i>`;
+      }
       lucide.createIcons();
     }
-
     async function handleSaveBranding(e) {
       e.preventDefault();
       const settings = {
